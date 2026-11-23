@@ -16,10 +16,15 @@ export async function apiRequest(
     headers,
   });
 
+  const endpointsPublicosAuth = [
+    "/login",
+    "/register",
+    "/auth/esqueci-senha",
+    "/auth/redefinir-senha",
+  ];
   if (
     response.status === 401 &&
-    path !== "/login" &&
-    path !== "/register" &&
+    !endpointsPublicosAuth.includes(path) &&
     sessao
   ) {
     removerSessao();

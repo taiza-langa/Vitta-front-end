@@ -6,10 +6,6 @@ export function useAgendaActions(onCancelada: () => void) {
   const [erroAcao, setErroAcao] = useState<string | null>(null);
   const [cancelandoId, setCancelandoId] = useState<number | null>(null);
 
-  function reagendarConsulta() {
-    alert("A função de reagendamento será implementada depois.");
-  }
-
   async function cancelarConsulta(consulta: ConsultaExibicao): Promise<boolean> {
     const confirmado = window.confirm(
       "Tem certeza de que deseja cancelar esta consulta?",
@@ -39,5 +35,5 @@ export function useAgendaActions(onCancelada: () => void) {
     }
   }
 
-  return { reagendarConsulta, cancelarConsulta, cancelandoId, erroAcao };
+  return { cancelarConsulta, cancelandoId, erroAcao };
 }

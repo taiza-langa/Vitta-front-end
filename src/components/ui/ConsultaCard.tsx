@@ -9,7 +9,7 @@ import type { ConsultaExibicao } from "../../types/consulta";
 interface ConsultaCardProps {
   consulta: ConsultaExibicao;
   modo: "agenda" | "historico";
-  onReagendar?: (id: number) => void;
+  onReagendar?: (consulta: ConsultaExibicao) => void;
   onCancelar?: (consulta: ConsultaExibicao) => void;
   cancelando?: boolean;
 }
@@ -32,8 +32,12 @@ export function ConsultaCard({
   };
 
   const horario = consulta.inicio_em.split("T")[1]?.slice(0, 5) ?? "";
-  const cancelada = consulta.status.toUpperCase() === "CANCELADA";
-  const concluida = consulta.status.toUpperCase() === "CONCLUÍDA";
+  const statusNormalizado = consulta.status
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+  const cancelada = statusNormalizado === "CANCELADA";
+  const concluida = statusNormalizado === "CONCLUIDA";
 
   return (
     <article
@@ -84,7 +88,7 @@ export function ConsultaCard({
         <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-4">
           <button
             type="button"
-            onClick={() => onReagendar?.(consulta.id)}
+            onClick={() => onReagendar?.(consulta)}
             className="rounded-xl border border-[#C9E0D9] px-3 py-2 text-xs font-medium text-[#28796D] transition hover:bg-[#F0F8F5]"
           >
             <span className="inline-flex items-center gap-1.5">

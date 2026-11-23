@@ -21,7 +21,9 @@ export function obterSessao(): Sessao | null {
       "email" in sessao.usuario &&
       typeof sessao.usuario.email === "string" &&
       "tipo" in sessao.usuario &&
-      typeof sessao.usuario.tipo === "string"
+      typeof sessao.usuario.tipo === "string" &&
+      (!("senha_troca_obrigatoria" in sessao.usuario) ||
+        typeof sessao.usuario.senha_troca_obrigatoria === "boolean")
     ) {
       return sessao as Sessao;
     }

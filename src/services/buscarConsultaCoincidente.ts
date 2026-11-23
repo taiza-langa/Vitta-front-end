@@ -5,6 +5,7 @@ export function buscarConsultaCoincidente(
   data: string,
   horario: string,
   consultas: ConsultaHorario[],
+  consultaIgnoradaId?: number,
 ): ConsultaHorario | undefined {
   const [horaSelecionada, minutoSelecionado] = horario.split(":").map(Number);
   const inicioSelecionado = horaSelecionada * 60 + minutoSelecionado;
@@ -12,6 +13,7 @@ export function buscarConsultaCoincidente(
 
   return consultas.find((consulta) => {
     if (
+      consulta.id === consultaIgnoradaId ||
       consulta.status.toUpperCase() === "CANCELADA" ||
       consulta.inicio_em.slice(0, 10) !== data
     ) {

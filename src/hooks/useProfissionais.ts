@@ -13,6 +13,7 @@ import type {
   ProfissionalDados,
 } from "../types/catalogo";
 import type { ToastVariant } from "../components/ui/Toast";
+import { formatarTelefoneBrasileiro } from "../services/formatarTelefoneBrasileiro";
 
 export function useProfissionais() {
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
@@ -69,7 +70,7 @@ export function useProfissionais() {
     setProfissionalEditando(profissional);
     setNome(profissional.nome);
     setEmail(profissional.email ?? "");
-    setTelefone(profissional.telefone ?? "");
+    setTelefone(formatarTelefoneBrasileiro(profissional.telefone ?? ""));
     setEspecialidadeIds(
       profissional.profissionalEspecialidades.map(
         ({ especialidade }) => especialidade.id,

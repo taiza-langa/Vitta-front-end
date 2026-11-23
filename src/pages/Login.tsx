@@ -28,7 +28,10 @@ export default function Login() {
     try {
       const sessao = await loginUsuario(email.trim(), senha);
       salvarSessao(sessao);
-      navigate(destino, { replace: true });
+      navigate(
+        sessao.usuario.senha_troca_obrigatoria ? "/trocar-senha" : destino,
+        { replace: true },
+      );
     } catch (erroApi: unknown) {
       setErro(
         erroApi instanceof Error
@@ -62,6 +65,14 @@ export default function Login() {
           onChange={setSenha}
           autoComplete="current-password"
         />
+        <div className="-mt-2 text-right">
+          <Link
+            to="/esqueci-senha"
+            className="text-sm font-medium text-[#28796D] hover:underline"
+          >
+            Esqueceu sua senha?
+          </Link>
+        </div>
 
         {erro && (
           <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">

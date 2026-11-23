@@ -4,6 +4,7 @@ export interface Usuario {
   nome: string;
   email: string;
   tipo: string;
+  senha_troca_obrigatoria?: boolean;
   telefone?: string;
   data_nascimento?: string | null;
   criado_em?: string;

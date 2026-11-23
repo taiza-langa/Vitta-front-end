@@ -5,9 +5,12 @@ import { AgendamentoModal } from "../components/modals/AgendamentoModal";
 import { ConsultaCard } from "../components/ui/ConsultaCard";
 import { Toast } from "../components/ui/Toast";
 import { useAgenda } from "../hooks/useAgenda";
+import type { ConsultaExibicao } from "../types/consulta";
 
 export default function Agenda() {
   const [modalAberto, setModalAberto] = useState(false);
+  const [consultaEmEdicao, setConsultaEmEdicao] =
+    useState<ConsultaExibicao | null>(null);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(
     null,
   );
@@ -17,7 +20,6 @@ export default function Agenda() {
     erro,
     erroAcao,
     recarregarConsultas,
-    reagendarConsulta,
     cancelarConsulta,
     cancelandoId,
   } = useAgenda();
@@ -67,7 +69,7 @@ export default function Agenda() {
                 key={consulta.id}
                 consulta={consulta}
                 modo="agenda"
-                onReagendar={reagendarConsulta}
+                onReagendar={setConsultaEmEdicao}
                 onCancelar={(consulta) => {
                   void cancelarConsulta(consulta).then((cancelada) => {
                     if (cancelada) {
@@ -87,7 +89,10 @@ export default function Agenda() {
         <div className="mt-6 flex justify-center">
           <button
             type="button"
-            onClick={() => setModalAberto(true)}
+            onClick={() => {
+              setConsultaEmEdicao(null);
+              setModalAberto(true);
+            }}
             className="w-full rounded-2xl bg-[#28796D] px-6 py-4 font-semibold text-white transition hover:bg-[#22695F] sm:w-auto sm:min-w-72"
           >
             Agendar nova consulta
@@ -95,15 +100,22 @@ export default function Agenda() {
         </div>
       </div>
 
-      {modalAberto && (
+      {(modalAberto || consultaEmEdicao) && (
         <AgendamentoModal
-          onClose={() => setModalAberto(false)}
+          consultaEmEdicao={consultaEmEdicao ?? undefined}
+          onClose={() => {
+            setModalAberto(false);
+            setConsultaEmEdicao(null);
+          }}
           onConfirm={() => {
             setModalAberto(false);
+            setConsultaEmEdicao(null);
             recarregarConsultas();
             setToast((atual) => ({
               id: (atual?.id ?? 0) + 1,
-              message: "Consulta agendada com sucesso.",
+              message: consultaEmEdicao
+                ? "Consulta reagendada com sucesso."
+                : "Consulta agendada com sucesso.",
             }));
           }}
         />

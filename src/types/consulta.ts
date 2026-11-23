@@ -16,6 +16,8 @@ export interface Consulta {
 
 export interface ConsultaExibicao {
   id: number;
+  profissional_id: number;
+  especialidade_id: number;
   medico: string;
   especialidade: string;
   inicio_em: string;

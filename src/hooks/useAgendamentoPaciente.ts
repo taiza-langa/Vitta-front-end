@@ -13,7 +13,7 @@ import { buscarHorarioOcupado } from "../services/buscarHorarioOcupado";
 import { buscarConsultaCoincidente } from "../services/buscarConsultaCoincidente";
 import type { Agenda } from "../types/agenda";
 import type { Especialidade, Profissional } from "../types/catalogo";
-import type { ConsultaHorario } from "../types/consulta";
+import type { ConsultaExibicao, ConsultaHorario } from "../types/consulta";
 import type { HorarioOcupado } from "../services/buscarHorariosOcupados";
 
 interface DisponibilidadeHorarios {
@@ -24,7 +24,10 @@ interface DisponibilidadeHorarios {
 
 const horariosOcupadosVazios: HorarioOcupado[] = [];
 
-export function useAgendamentoPaciente() {
+export function useAgendamentoPaciente(
+  consultaEmEdicao?: ConsultaExibicao,
+  pacienteId?: number,
+) {
   const [especialidades, setEspecialidades] = useState<Especialidade[]>([]);
   const [profissionais, setProfissionais] = useState<Profissional[]>([]);
   const [agendas, setAgendas] = useState<Agenda[]>([]);
@@ -33,14 +36,18 @@ export function useAgendamentoPaciente() {
     useState<DisponibilidadeHorarios | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
-  const [especialidadeId, setEspecialidadeId] = useState("");
-  const [profissionalId, setProfissionalId] = useState("");
+  const [especialidadeId, setEspecialidadeId] = useState(
+    consultaEmEdicao ? String(consultaEmEdicao.especialidade_id) : "",
+  );
+  const [profissionalId, setProfissionalId] = useState(
+    consultaEmEdicao ? String(consultaEmEdicao.profissional_id) : "",
+  );
   const [data, setData] = useState("");
   const [horario, setHorario] = useState("");
 
   useEffect(() => {
     let ativo = true;
-    const usuarioId = obterSessao()?.usuario.id;
+    const usuarioId = pacienteId ?? obterSessao()?.usuario.id;
 
     const dadosAgendamento = usuarioId
       ? Promise.all([
@@ -82,7 +89,7 @@ export function useAgendamentoPaciente() {
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [pacienteId]);
 
   useEffect(() => {
     const profissionalSelecionadoId = Number(profissionalId);
@@ -124,8 +131,20 @@ export function useAgendamentoPaciente() {
     disponibilidadeHorarios?.chave === chaveDisponibilidade
       ? disponibilidadeHorarios
       : null;
-  const horariosOcupados =
-    disponibilidadeAtual?.horarios ?? horariosOcupadosVazios;
+  const horariosOcupados = useMemo(
+    () =>
+      (disponibilidadeAtual?.horarios ?? horariosOcupadosVazios).filter(
+        (ocupado) =>
+          !(
+            consultaEmEdicao &&
+            ocupado.inicio_em.slice(0, 16) ===
+              consultaEmEdicao.inicio_em.slice(0, 16) &&
+            ocupado.fim_em.slice(0, 16) ===
+              consultaEmEdicao.fim_em.slice(0, 16)
+          ),
+      ),
+    [consultaEmEdicao, disponibilidadeAtual],
+  );
   const carregandoHorariosOcupados = Boolean(
     chaveDisponibilidade && !disponibilidadeAtual,
   );
@@ -175,13 +194,22 @@ export function useAgendamentoPaciente() {
 
   const consultaCoincidente = useMemo(() => {
     if (!data || !horario) return undefined;
-    return buscarConsultaCoincidente(data, horario, consultas);
-  }, [consultas, data, horario]);
+    return buscarConsultaCoincidente(
+      data,
+      horario,
+      consultas,
+      consultaEmEdicao?.id,
+    );
+  }, [consultas, data, horario, consultaEmEdicao?.id]);
 
   const horarioOcupadoSelecionado = useMemo(() => {
     if (!data || !horario) return undefined;
     return buscarHorarioOcupado(data, horario, horariosOcupados);
   }, [data, horario, horariosOcupados]);
+  const mesmoHorarioDaConsulta = Boolean(
+    consultaEmEdicao &&
+      consultaEmEdicao.inicio_em.slice(0, 16) === `${data}T${horario}`,
+  );
 
   const podeConfirmar = Boolean(
     !carregando &&
@@ -190,6 +218,7 @@ export function useAgendamentoPaciente() {
       !erroHorariosOcupados &&
       !consultaCoincidente &&
       !horarioOcupadoSelecionado &&
+      !mesmoHorarioDaConsulta &&
       especialidadeId &&
       profissionalId &&
       data &&

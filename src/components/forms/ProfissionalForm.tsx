@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { CheckboxMultiSelect } from "../ui/CheckboxMultiSelect";
+import { CampoTelefone } from "./CampoTelefone";
 import type { Especialidade } from "../../types/catalogo";
 
 interface ProfissionalFormProps {
@@ -90,26 +91,15 @@ export function ProfissionalForm({
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="telefone-profissional"
-            className="mb-2 block text-xs font-semibold text-[#193F39]"
-          >
-            Telefone
-          </label>
-          <input
-            id="telefone-profissional"
-            name="telefone"
-            type="tel"
-            value={telefone}
-            onChange={(event) => onTelefoneChange(event.target.value)}
-            placeholder="(00) 00000-0000"
-            maxLength={20}
-            autoComplete="tel"
-            disabled={salvando}
-            className="w-full rounded-xl border border-[#D8E3DF] px-3 py-3 text-sm text-[#193F39] outline-none transition placeholder:text-[#A0AFAC] focus:border-[#2D806F] focus:ring-2 focus:ring-[#2D806F]/15 disabled:bg-[#F4F7F6]"
-          />
-        </div>
+        <CampoTelefone
+          id="telefone-profissional"
+          label="Telefone"
+          value={telefone}
+          onChange={onTelefoneChange}
+          disabled={salvando}
+          labelClassName="mb-2 block text-xs font-semibold text-[#193F39]"
+          className="w-full rounded-xl border border-[#D8E3DF] px-3 py-3 text-sm text-[#193F39] outline-none transition placeholder:text-[#A0AFAC] focus:border-[#2D806F] focus:ring-2 focus:ring-[#2D806F]/15 disabled:bg-[#F4F7F6]"
+        />
 
         <div>
           <fieldset disabled={salvando}>

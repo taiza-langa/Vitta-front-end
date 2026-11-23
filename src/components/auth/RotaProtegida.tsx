@@ -23,5 +23,12 @@ export default function RotaProtegida() {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
+  if (
+    obterSessao()?.usuario.senha_troca_obrigatoria &&
+    location.pathname !== "/trocar-senha"
+  ) {
+    return <Navigate to="/trocar-senha" replace />;
+  }
+
   return <Outlet />;
 }

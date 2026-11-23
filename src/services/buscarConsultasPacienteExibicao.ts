@@ -4,16 +4,16 @@ import { buscarEspecialidades } from "./buscarEspecialidades";
 import { obterSessao } from "./obterSessao";
 import type { ConsultaExibicao } from "../types/consulta";
 
-export async function buscarConsultasPacienteExibicao(): Promise<
-  ConsultaExibicao[]
-> {
-  const sessao = obterSessao();
-  if (!sessao) {
+export async function buscarConsultasPacienteExibicao(
+  pacienteId?: number,
+): Promise<ConsultaExibicao[]> {
+  const usuarioId = pacienteId ?? obterSessao()?.usuario.id;
+  if (!usuarioId) {
     throw new Error("Faça login para consultar seus agendamentos.");
   }
 
   const [consultas, profissionais, especialidades] = await Promise.all([
-    buscarConsultasPaciente(sessao.usuario.id),
+    buscarConsultasPaciente(usuarioId),
     buscarProfissionais(),
     buscarEspecialidades(),
   ]);
@@ -23,6 +23,8 @@ export async function buscarConsultasPacienteExibicao(): Promise<
   const especialidadesPorId = new Map(
     especialidades.map((especialidade) => [especialidade.id, especialidade.nome]),
   );
+
+  const agora = Date.now();
 
   return consultas
     .map((consulta) => {
@@ -37,6 +39,8 @@ export async function buscarConsultasPacienteExibicao(): Promise<
 
       return {
         id: consulta.id,
+        profissional_id: consulta.profissional_id,
+        especialidade_id: consulta.especialidade_id,
         medico,
         especialidade,
         inicio_em: consulta.inicio_em,
@@ -45,8 +49,14 @@ export async function buscarConsultasPacienteExibicao(): Promise<
       };
     })
     .sort(
-      (consultaA, consultaB) =>
-        new Date(consultaA.inicio_em).getTime() -
-        new Date(consultaB.inicio_em).getTime(),
+      (consultaA, consultaB) => {
+        const inicioA = new Date(consultaA.inicio_em).getTime();
+        const inicioB = new Date(consultaB.inicio_em).getTime();
+        const futuraA = inicioA >= agora;
+        const futuraB = inicioB >= agora;
+
+        if (futuraA !== futuraB) return futuraA ? -1 : 1;
+        return futuraA ? inicioA - inicioB : inicioB - inicioA;
+      },
     );
 }
