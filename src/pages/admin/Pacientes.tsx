@@ -185,7 +185,7 @@ export default function Pacientes() {
           )}
         </section>
 
-        <section className="min-w-0 overflow-hidden rounded-3xl border border-[#DFE9E5] bg-white shadow-[0_8px_24px_rgba(25,63,57,0.06)]">
+        <section className="relative z-10 min-w-0 overflow-visible rounded-3xl border border-[#DFE9E5] bg-white shadow-[0_8px_24px_rgba(25,63,57,0.06)]">
           {pacienteSelecionado ? (
             <>
               <header className="flex flex-col gap-4 border-b border-[#E8EFEC] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">

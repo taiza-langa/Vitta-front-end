@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Clock3, MoreHorizontal } from "lucide-react";
 import { formatarDiaAgendamento } from "../../services/formatarDiaAgendamento";
 import { formatarHorarioAgenda } from "../../services/formatarHorarioAgenda";
@@ -22,6 +22,32 @@ export function AgendamentoPacienteItem({
   onReagendar,
 }: AgendamentoPacienteItemProps) {
   const [menuAberto, setMenuAberto] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuAberto) return;
+
+    function fecharAoClicarFora(event: MouseEvent) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
+        setMenuAberto(false);
+      }
+    }
+
+    function fecharComEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuAberto(false);
+    }
+
+    document.addEventListener("mousedown", fecharAoClicarFora);
+    document.addEventListener("keydown", fecharComEscape);
+    return () => {
+      document.removeEventListener("mousedown", fecharAoClicarFora);
+      document.removeEventListener("keydown", fecharComEscape);
+    };
+  }, [menuAberto]);
+
   const statusNormalizado = consulta.status.toLowerCase();
   const cancelada = statusNormalizado === "cancelada";
   const concluida =
@@ -64,7 +90,7 @@ export function AgendamentoPacienteItem({
       </span>
 
       {!cancelada && !concluida && (
-        <div className="relative">
+        <div ref={menuRef} className="relative">
           <button
             type="button"
             aria-label={`Ações da consulta de ${consulta.especialidade}`}
