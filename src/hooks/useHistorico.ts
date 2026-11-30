@@ -17,10 +17,7 @@ export function useHistorico() {
           const agora = Date.now();
           setConsultasHistorico(
             dados.filter(
-              (consulta) =>
-                consulta.status.toUpperCase() === "CONCLUÍDA" ||
-                (consulta.status.toUpperCase() === "CANCELADA" &&
-                  new Date(consulta.inicio_em).getTime() < agora),
+              (consulta) => new Date(consulta.inicio_em).getTime() < agora,
             ),
           );
         }
